@@ -7,6 +7,7 @@ import atexit
 from collections.abc import Callable
 from contextlib import contextmanager
 import fnmatch
+from glob import glob
 import importlib.util
 import io
 import os
@@ -1217,7 +1218,12 @@ class LocalPath:
                             path.replace("%SystemRoot%", systemroot) for path in paths
                         ]
                 else:
-                    paths = os.environ["PATH"].split(":")
+                    # A directory may be a pattern: /sw/*/bin.
+                    paths = [
+                        path
+                        for pattern in os.environ["PATH"].split(":")
+                        for path in sorted(glob(pattern)) or [pattern]
+                    ]
             tryadd = []
             if iswin32:
                 tryadd += os.environ["PATHEXT"].split(os.pathsep)
